@@ -8,7 +8,7 @@ import { useChatStore } from '@/store/chatStore'
 import { MessageContextMenu } from './MessageContextMenu'
 import { ImageUploadModal } from './ImageUploadModal'
 import { MessageBubble } from './MessageBubble'
-import { Chat, Message } from '@/types'
+import { Message } from '@/types'
 import { getLinkPreview } from '@/services/linkPreview'
 import { sendMessageViaWS } from '@/services/websocket'
 import { useChatHistory, useCurrentChat } from '@/hooks/useChatHistory'
@@ -29,19 +29,17 @@ export function ChatWindow() {
   const lastMessageIdRef = useRef<number | null>(null)
 
   const {
-    fetchHistory, historyLoading, initialFetched,
-    selectedChatId, messages: messagesMap,
-    addMessage, updateMessage, isConnected, chats
+    fetchHistory,
+    selectedChatId,
+    addMessage, updateMessage, isConnected
   } = useChatStore()
   
-  // 🔥 Используем кастомные хуки для чистой логики
   const chatData = useCurrentChat(selectedChatId)
   const { 
     messages: currentMessages, 
     isLoading: isHistoryLoading 
   } = useChatHistory(selectedChatId)
 
-  // 2. Infinite scroll (sentinel)
   useEffect(() => {
     if (!selectedChatId || !scrollRef.current || !sentinelRef.current) return
 
@@ -74,7 +72,6 @@ export function ChatWindow() {
     return () => observer.disconnect()
   }, [selectedChatId, fetchHistory])
 
-  // 3. Восстановление позиции скролла
   useEffect(() => {
     if (!isRestoringScroll.current || !scrollRef.current) return
     const newHeight = scrollRef.current.scrollHeight
@@ -85,7 +82,6 @@ export function ChatWindow() {
     isRestoringScroll.current = false
   }, [currentMessages.length])
 
-  // 4. Автоскролл вниз при новых сообщениях
   useEffect(() => {
     if (isRestoringScroll.current) return
     if (currentMessages.length > 0) {
@@ -179,7 +175,6 @@ export function ChatWindow() {
 
   const closeContextMenu = () => setContextMenu(null)
 
-  // 🔥 Пустой экран — темизированный
   if (!selectedChatId) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-background text-muted-foreground">
@@ -199,7 +194,6 @@ export function ChatWindow() {
         if (e.dataTransfer.files.length > 0) handleSendFiles(e.dataTransfer.files)
       }}
     >
-      {/* 🔥 HEADER — полностью темизирован */}
       <div className="h-16 border-b border-border flex items-center px-6 bg-card/50 backdrop-blur-sm flex-shrink-0 transition-colors duration-200">
         <div className="flex items-center gap-3">
           {selectedChatId === "saved-messages-local" ? (
@@ -226,8 +220,6 @@ export function ChatWindow() {
           </div>
         </div>
       </div>
-
-      {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 bg-background min-h-0 custom-scrollbar">
         <div ref={sentinelRef} className="h-1 w-full" />
 
@@ -245,8 +237,6 @@ export function ChatWindow() {
 
         <div ref={messagesEndRef} />
       </div>
-
-      {/* Input Area */}
       <div className="p-4 bg-card border-t border-border flex-shrink-0 transition-colors duration-200">
         <div className="flex items-center gap-3">
           <Button
