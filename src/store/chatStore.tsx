@@ -4,6 +4,28 @@ import { Chat, Message } from '@/types'
 import chatApi from '@/api/chatApi'
 import { useAuthStore } from './authStore'
 
+// Интервал проверки истечения мьюта (каждую секунду)
+let muteCheckInterval: NodeJS.Timeout | null = null
+
+const startMuteCheck = (getStore: () => ChatStore) => {
+  if (muteCheckInterval) return
+  
+  muteCheckInterval = setInterval(() => {
+    const state = getStore()
+    const now = new Date().getTime()
+    
+    state.chats.forEach(chat => {
+      if (chat.isMuted && chat.muteUntil && chat.muteUntil !== 'forever') {
+        const muteEndTime = new Date(chat.muteUntil).getTime()
+        if (muteEndTime <= now) {
+          // Мьют истек, снимаем его
+          state.toggleMute(chat.id) // вызываем без duration для снятия
+        }
+      }
+    })
+  }, 1000)
+}
+
 interface ChatStore {
   chats: Chat[]
   messages: Record<string, Message[]>
@@ -25,7 +47,8 @@ interface ChatStore {
   setChats: (chats: Chat[]) => void
   updateLastMessage: (chatId: string, message: Message) => void
   togglePin: (chatId: string) => void
-  toggleMute: (chatId: string, duration: '1h' | '12h' | 'forever') => void
+  toggleMute: (chatId: string, duration?: '1h' | '12h' | 'forever') => void
+  unmuteChat: (chatId: string) => void
   archiveChat: (chatId: string) => void
   deleteChat: (chatId: string) => void
   clearHistory: (chatId: string, scope: 'me' | 'everyone') => void
@@ -173,6 +196,16 @@ export const useChatStore = create<ChatStore>()(
       },
 
       toggleMute: (chatId, duration) => {
+        if (!duration) {
+          // Если длительность не указана, снимаем мьют
+          set((state) => ({
+            chats: state.chats.map(chat =>
+              chat.id === chatId ? { ...chat, isMuted: false, muteUntil: null } : chat
+            )
+          }))
+          return
+        }
+
         const muteUntil = duration === 'forever' 
           ? 'forever' 
           : new Date(Date.now() + (duration === '1h' ? 60 * 60 * 1000 : 12 * 60 * 60 * 1000)).toISOString()
@@ -180,6 +213,14 @@ export const useChatStore = create<ChatStore>()(
         set((state) => ({
           chats: state.chats.map(chat =>
             chat.id === chatId ? { ...chat, isMuted: true, muteUntil } : chat
+          )
+        }))
+      },
+
+      unmuteChat: (chatId) => {
+        set((state) => ({
+          chats: state.chats.map(chat =>
+            chat.id === chatId ? { ...chat, isMuted: false, muteUntil: null } : chat
           )
         }))
       },
@@ -218,6 +259,14 @@ export const useChatStore = create<ChatStore>()(
       partialize: (state) => ({
         chats: state.chats,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          startMuteCheck(() => state)
+        }
+      },
     }
   )
 )
+
+// Запускаем проверку мьютов при первом создании стора
+startMuteCheck(() => useChatStore.getState())

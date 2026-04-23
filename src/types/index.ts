@@ -29,7 +29,7 @@ export interface Chat {
   online?: boolean
   isPinned?: boolean
   isMuted?: boolean
-  muteUntil?: string | 'forever'
+  muteUntil?: string | 'forever' | null
   isArchived?: boolean
 }
 

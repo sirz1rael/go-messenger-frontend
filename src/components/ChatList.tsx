@@ -55,6 +55,9 @@ export function ChatList() {
       case 'mute':
         toggleMute(contextMenu.chatId, payload)
         break
+      case 'unmute':
+        toggleMute(contextMenu.chatId)
+        break
       case 'markUnread':
         markAsUnread(contextMenu.chatId)
         break
@@ -124,6 +127,7 @@ export function ChatList() {
           chatId={contextMenu.chatId}
           isPinned={chats.find(c => c.id === contextMenu.chatId)?.isPinned}
           isMuted={chats.find(c => c.id === contextMenu.chatId)?.isMuted}
+          muteUntil={chats.find(c => c.id === contextMenu.chatId)?.muteUntil}
           onAction={handleAction}
         />
       )}

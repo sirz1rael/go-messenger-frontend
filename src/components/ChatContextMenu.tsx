@@ -6,7 +6,8 @@ import {
   EyeOff, 
   Trash2, 
   MoreVertical,
-  Check
+  Check,
+  X
 } from 'lucide-react';
 
 interface ChatContextMenuProps {
@@ -16,6 +17,7 @@ interface ChatContextMenuProps {
   chatId: string;
   isPinned?: boolean;
   isMuted?: boolean;
+  muteUntil?: string | 'forever' | null;
   onAction: (action: string, payload?: any) => void;
 }
 
@@ -89,32 +91,58 @@ const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
         >
           <div className="flex items-center">
             <BellOff className={`w-4 h-4 mr-3 ${isMuted ? 'text-orange-500' : 'text-gray-500 dark:text-gray-400'}`} />
-            Mute notifications
+            {isMuted ? 'Unmute' : 'Mute notifications'}
           </div>
-          <MoreVertical className="w-3 h-3 text-gray-400 rotate-90" />
+          {isMuted ? (
+            <X className="w-3 h-3 text-gray-400" />
+          ) : (
+            <MoreVertical className="w-3 h-3 text-gray-400 rotate-90" />
+          )}
         </button>
         
-        {/* Submenu */}
-        <div className="absolute left-full top-0 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-1 ml-1 hidden group-hover:block z-50">
-          <button
-            onClick={() => handleAction('mute', '1h')}
-            className="w-full flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
-          >
-            For 1 hour
-          </button>
-          <button
-            onClick={() => handleAction('mute', '12h')}
-            className="w-full flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
-          >
-            For 12 hours
-          </button>
-          <button
-            onClick={() => handleAction('mute', 'forever')}
-            className="w-full flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
-          >
-            Forever
-          </button>
-        </div>
+        {!isMuted && (
+          /* Submenu for muting */
+          <div className="absolute left-full top-0 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-1 ml-1 hidden group-hover:block z-50">
+            <button
+              onClick={() => handleAction('mute', '1h')}
+              className="w-full flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
+            >
+              For 1 hour
+            </button>
+            <button
+              onClick={() => handleAction('mute', '12h')}
+              className="w-full flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
+            >
+              For 12 hours
+            </button>
+            <button
+              onClick={() => handleAction('mute', 'forever')}
+              className="w-full flex items-center px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
+            >
+              Forever
+            </button>
+          </div>
+        )}
+
+        {isMuted && muteUntil && (
+          /* Display unmute button with timer when muted */
+          <div className="absolute left-full top-0 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-1 ml-1 hidden group-hover:block z-50">
+            <button
+              onClick={() => handleAction('unmute')}
+              className="w-full flex items-center justify-between px-4 py-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 text-xs"
+            >
+              <span>Unmute</span>
+              <X className="w-3 h-3 text-gray-400" />
+            </button>
+            <div className="px-4 py-2 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700">
+              {muteUntil === 'forever' ? (
+                <span>Muted forever</span>
+              ) : (
+                <span className="font-mono">{timeRemaining || formatMuteDuration()}</span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Mark as unread */}
