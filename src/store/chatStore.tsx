@@ -19,10 +19,16 @@ interface ChatStore {
   sendFile: () => void
   addMessage: (chatId: string, message: Message) => void
   markAsRead: (chatId: string) => void
+  markAsUnread: (chatId: string) => void
   updateMessage: (chatId: string, messageId: number, updates: Partial<Message>) => void
   setConnectionStatus: (status: boolean) => void
   setChats: (chats: Chat[]) => void
   updateLastMessage: (chatId: string, message: Message) => void
+  togglePin: (chatId: string) => void
+  toggleMute: (chatId: string, duration: '1h' | '12h' | 'forever') => void
+  archiveChat: (chatId: string) => void
+  deleteChat: (chatId: string) => void
+  clearHistory: (chatId: string, scope: 'me' | 'everyone') => void
 }
 
 export const useChatStore = create<ChatStore>()(
@@ -144,6 +150,67 @@ export const useChatStore = create<ChatStore>()(
             chat.id === chatId ? { ...chat, unread: 0 } : chat
           )
         }))
+      },
+
+      markAsUnread: (chatId) => {
+        set((state) => ({
+          chats: state.chats.map(chat =>
+            chat.id === chatId ? { ...chat, unread: (chat.unread || 0) + 1 } : chat
+          )
+        }))
+      },
+
+      togglePin: (chatId) => {
+        set((state) => ({
+          chats: state.chats.map(chat =>
+            chat.id === chatId ? { ...chat, isPinned: !chat.isPinned } : chat
+          ).sort((a, b) => {
+            if (a.isPinned && !b.isPinned) return -1
+            if (!a.isPinned && b.isPinned) return 1
+            return 0
+          })
+        }))
+      },
+
+      toggleMute: (chatId, duration) => {
+        const muteUntil = duration === 'forever' 
+          ? 'forever' 
+          : new Date(Date.now() + (duration === '1h' ? 60 * 60 * 1000 : 12 * 60 * 60 * 1000)).toISOString()
+        
+        set((state) => ({
+          chats: state.chats.map(chat =>
+            chat.id === chatId ? { ...chat, isMuted: true, muteUntil } : chat
+          )
+        }))
+      },
+
+      archiveChat: (chatId) => {
+        set((state) => ({
+          chats: state.chats.map(chat =>
+            chat.id === chatId ? { ...chat, isArchived: true } : chat
+          )
+        }))
+      },
+
+      deleteChat: (chatId) => {
+        set((state) => ({
+          chats: state.chats.filter(chat => chat.id !== chatId),
+          messages: Object.fromEntries(
+            Object.entries(state.messages).filter(([id]) => id !== chatId)
+          ),
+          selectedChatId: state.selectedChatId === chatId ? null : state.selectedChatId
+        }))
+      },
+
+      clearHistory: (chatId, scope) => {
+        set((state) => ({
+          messages: {
+            ...state.messages,
+            [chatId]: []
+          }
+        }))
+        // В реальном приложении здесь был бы вызов API для очистки истории
+        console.log(`Clearing history for chat ${chatId}: ${scope}`)
       },
     }),
     {

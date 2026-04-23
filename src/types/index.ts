@@ -27,6 +27,10 @@ export interface Chat {
   time: string
   unread: number
   online?: boolean
+  isPinned?: boolean
+  isMuted?: boolean
+  muteUntil?: string | 'forever'
+  isArchived?: boolean
 }
 
 export interface ChatHistoryResponse {
