@@ -11,6 +11,7 @@ import { MessageBubble } from './MessageBubble'
 import { Chat, Message } from '@/types'
 import { getLinkPreview } from '@/services/linkPreview'
 import { sendMessageViaWS } from '@/services/websocket'
+import { useChatHistory, useCurrentChat } from '@/hooks/useChatHistory'
 
 export function ChatWindow() {
   const [newMessage, setNewMessage] = useState('')
@@ -33,22 +34,12 @@ export function ChatWindow() {
     addMessage, updateMessage, isConnected, chats
   } = useChatStore()
   
-  // 🔥 Безопасное получение данных текущего чата
-  const currentChat = selectedChatId 
-    ? chats.find((c: Chat) => c.id === selectedChatId)?.name || 'Чат'
-    : ''
-  const currentChatSlice = selectedChatId 
-    ? (chats.find((c: Chat) => c.id === selectedChatId)?.name || '??').slice(0, 2).toUpperCase()
-    : '??'
-  const currentMessages = selectedChatId !== null ? messagesMap[selectedChatId] || [] : []
-
-  // 1. Основная загрузка истории при выборе чата
-  useEffect(() => {
-    if (!selectedChatId) return
-    if (!initialFetched[selectedChatId] && !historyLoading[selectedChatId]) {
-      fetchHistory(selectedChatId, 120)
-    }
-  }, [selectedChatId, initialFetched, historyLoading, fetchHistory])
+  // 🔥 Используем кастомные хуки для чистой логики
+  const chatData = useCurrentChat(selectedChatId)
+  const { 
+    messages: currentMessages, 
+    isLoading: isHistoryLoading 
+  } = useChatHistory(selectedChatId)
 
   // 2. Infinite scroll (sentinel)
   useEffect(() => {
@@ -218,12 +209,12 @@ export function ChatWindow() {
           ) : (
             <Avatar className="h-10 w-10">
               <AvatarFallback className="bg-primary text-primary-foreground">
-                {currentChatSlice}
+                {chatData?.initials || '??'}
               </AvatarFallback>
             </Avatar>
           )}
           <div>
-            <p className="font-semibold text-foreground">{currentChat}</p>
+            <p className="font-semibold text-foreground">{chatData?.name || 'Чат'}</p>
             <div className="flex items-center gap-2">
               {!isConnected && (
                 <div className="flex items-center gap-1 text-xs text-destructive">
@@ -240,7 +231,7 @@ export function ChatWindow() {
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 bg-background min-h-0 custom-scrollbar">
         <div ref={sentinelRef} className="h-1 w-full" />
 
-        {historyLoading[selectedChatId] && (
+        {isHistoryLoading && (
           <div className="flex justify-center py-3">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
           </div>
