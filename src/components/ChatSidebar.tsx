@@ -52,7 +52,7 @@ export function ChatSidebar() {
   return (
     <>
       <div
-        className="border-r border-border bg-background flex flex-col relative" style={{ width: `${width}px` }}
+        className="border-r border-border bg-background flex flex-col relative flex-shrink-0" style={{ width: `${width}px` }}
       >
         {/* Header */}
         <div className="p-4 border-b border-border flex items-center justify-between">
