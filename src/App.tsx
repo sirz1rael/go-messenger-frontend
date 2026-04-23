@@ -28,9 +28,7 @@ function App() {
   }
 
   return (
-    <div className={`flex h-screen bg-background text-foreground overflow-hidden ${theme}`}>
-      <ChatLayout />
-    </div>
+    <ChatLayout />
   )
 }
 
