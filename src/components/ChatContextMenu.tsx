@@ -27,9 +27,43 @@ const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
   onClose, 
   isPinned, 
   isMuted,
+  muteUntil,
   onAction 
 }) => {
   const menuRef = React.useRef<HTMLDivElement>(null);
+  const [timeRemaining, setTimeRemaining] = React.useState<string>('');
+
+  // Логика таймера для мьюта
+  React.useEffect(() => {
+    if (!isMuted || !muteUntil || muteUntil === 'forever') {
+      setTimeRemaining('');
+      return;
+    }
+
+    const updateTimer = () => {
+      const end = new Date(muteUntil).getTime();
+      const now = new Date().getTime();
+      const diff = end - now;
+
+      if (diff <= 0) {
+        setTimeRemaining('Expired');
+        // Автоматический анмьют можно вызвать через onAction, но лучше делать это в store при загрузке
+        return;
+      }
+
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      setTimeRemaining(
+        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+      );
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [isMuted, muteUntil]);
 
   // Закрытие при клике вне меню
   React.useEffect(() => {
