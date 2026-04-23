@@ -1,0 +1,58 @@
+{
+  "master": {
+    "title": "Sign in to Flux"
+  },
+  "auth": {
+    "common": {
+      "orContinueWith": "Or continue with"
+    },
+    "phone": {
+      "title": "Enter your Phone Number",
+      "fieldTitle": "Phone Number",
+      "placeholder": "999 000-00-00",
+      "hint": "We'll send a verification code via SMS",
+      "continue": "Continue",
+      "loginLink": "Already have an account? Sign in",
+      "registerLink": "No account? Register",
+      "errors": {
+        "too_short": "Number is too short",
+        "too_long": "Number is too long",
+        "invalid_country": "Invalid country code",
+        "invalid_format": "Invalid phone number format"
+      }
+    },
+    "password": {
+      "titleRegister": "Create a password",
+      "titleLogin": "Your password",
+      "placeholderRegister": "At least 8 characters",
+      "placeholderLogin": "Enter password",
+      "change": "Change",
+      "forgot": "Forgot password?",
+      "next": "Next",
+      "login": "Sign in",
+      "chacking": "Checking..."
+    },
+    "username": {
+      "title": "What should we call you?",
+      "placeholder": "Your name or nickname",
+      "hint": "This name will be visible to your contacts",
+      "finish": "Complete registration",
+      "creatingAccount": "Creating account..."
+    },
+    "code": {
+      "title": "SMS Code",
+      "description": "Enter the 6-digit code sent to {{phone}}",
+      "submit": "Confirm",
+      "resend": "Resend code",
+      "resend_wait": "Resend code in {{seconds}} sec.",
+      "change_number": "Change phone number"
+    },
+    "errors": {
+      "invalid_code": "Invalid verification code",
+      "code_expired": "Code has expired"
+    }
+  },
+  "common": {
+    "error": "Something went wrong. Please try again."
+  }
+}
