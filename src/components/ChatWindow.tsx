@@ -8,7 +8,7 @@ import { useChatStore } from '@/store/chatStore'
 import { MessageContextMenu } from './MessageContextMenu'
 import { ImageUploadModal } from './ImageUploadModal'
 import { MessageBubble } from './MessageBubble'
-import { Chat, Message } from '@/types'
+import { Message } from '@/types'
 import { getLinkPreview } from '@/services/linkPreview'
 import { sendMessageViaWS } from '@/services/websocket'
 import { useChatHistory, useCurrentChat } from '@/hooks/useChatHistory'
@@ -29,9 +29,9 @@ export function ChatWindow() {
   const lastMessageIdRef = useRef<number | null>(null)
 
   const {
-    fetchHistory, historyLoading, initialFetched,
-    selectedChatId, messages: messagesMap,
-    addMessage, updateMessage, isConnected, chats
+    fetchHistory,
+    selectedChatId,
+    addMessage, updateMessage, isConnected
   } = useChatStore()
   
   // 🔥 Используем кастомные хуки для чистой логики
