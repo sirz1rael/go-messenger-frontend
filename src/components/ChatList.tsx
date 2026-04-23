@@ -13,6 +13,16 @@ export function ChatList() {
     markAsRead(chatId)
   }
 
+  // Пустое состояние
+  if (chats.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[calc(100vh-140px)] text-muted-foreground p-4">
+        <p className="text-sm text-center">Нет чатов</p>
+        <p className="text-xs text-center mt-1">Создайте новый чат, чтобы начать общение</p>
+      </div>
+    )
+  }
+
   return (
     <ScrollArea className="h-[calc(100vh-140px)]">
       <div className="space-y-1 p-2">
@@ -22,8 +32,7 @@ export function ChatList() {
             onClick={() => handleSelectChat(chat.id)}
             className={`flex gap-3 px-4 py-3.5 mx-2 rounded-2xl cursor-pointer transition-all hover:bg-accent ${
               selectedChatId === chat.id ? 'bg-accent' : ''
-            }`}
-          >
+            }`}>
             <Avatar className="h-12 w-12 flex-shrink-0">
               <AvatarFallback className="bg-primary text-primary-foreground">
                 {chat.name.slice(0, 2)}

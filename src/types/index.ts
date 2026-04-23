@@ -30,8 +30,6 @@ export interface Chat {
 }
 
 export interface ChatHistoryResponse {
-  map(arg0: (m: any) => { id: any; chatId: any; text: any; isMine: boolean; time: string }): unknown
-  length: number
   messages: Message[]
   last_id?: number
   has_more: boolean
